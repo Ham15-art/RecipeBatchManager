@@ -1,4 +1,4 @@
-﻿g<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\RecipeBatchManager.Core\RecipeBatchManager.Core.csproj" />

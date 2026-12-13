@@ -3,4 +3,7 @@
     <Project Path="src/RecipeBatchManager.Core/RecipeBatchManager.Core.csproj" />
     <Project Path="src/RecipeBatchManager.Wpf/RecipeBatchManager.Wpf.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RecipeBatchManager.Core.Tests/RecipeBatchManager.Core.Tests.csproj" />
+  </Folder>
 </Solution>
