@@ -8,7 +8,7 @@ public class RecipeVersion
     public int VersionNo { get; }
     public RecipeStatus Status { get; private set; }
 
-    public RecipeVersion(int versionNo)
+    internal RecipeVersion(int versionNo)
     {
         if (versionNo < 1)
         {
@@ -20,7 +20,7 @@ public class RecipeVersion
         Status = RecipeStatus.Draft;
     }
 
-    public void Release()
+    internal void Release()
     {
         if (Status != RecipeStatus.Draft)
         {
@@ -31,7 +31,7 @@ public class RecipeVersion
         Status = RecipeStatus.Released;
     }
 
-    public void MakeObsolete()
+    internal void MakeObsolete()
     {
         if (Status != RecipeStatus.Released)
         {
