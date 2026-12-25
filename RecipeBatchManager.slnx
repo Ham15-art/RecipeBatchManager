@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/RecipeBatchManager.Core/RecipeBatchManager.Core.csproj" />
+    <Project Path="src/RecipeBatchManager.Infrastructure/RecipeBatchManager.Infrastructure.csproj" />
     <Project Path="src/RecipeBatchManager.Wpf/RecipeBatchManager.Wpf.csproj" />
   </Folder>
   <Folder Name="/tests/">

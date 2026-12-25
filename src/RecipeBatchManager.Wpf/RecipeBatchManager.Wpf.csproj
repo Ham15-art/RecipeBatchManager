@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\RecipeBatchManager.Core\RecipeBatchManager.Core.csproj" />
+    <ProjectReference Include="..\RecipeBatchManager.Infrastructure\RecipeBatchManager.Infrastructure.csproj" />
   </ItemGroup>
 
   <PropertyGroup>
