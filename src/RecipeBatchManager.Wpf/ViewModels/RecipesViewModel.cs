@@ -12,17 +12,35 @@ public class RecipesViewModel : ViewModelBase
     private string _newName = "";
     private string _newProductCode = "";
     private string _errorMessage = "";
+    private Recipe? _selectedRecipe;                                      // NEW
 
     public RecipesViewModel(IRecipeRepository repository)
     {
         _repository = repository;
         Recipes = new ObservableCollection<Recipe>(_repository.GetAll());
         AddRecipeCommand = new RelayCommand(AddRecipe, CanAddRecipe);
+        CreateVersionCommand = new RelayCommand(CreateVersion, CanCreateVersion);   // NEW
+        ReleaseDraftCommand = new RelayCommand(ReleaseDraft, CanReleaseDraft);      // NEW
     }
 
     public ObservableCollection<Recipe> Recipes { get; }
+    public ObservableCollection<RecipeVersion> SelectedVersions { get; } = new();   // NEW
 
     public RelayCommand AddRecipeCommand { get; }
+    public RelayCommand CreateVersionCommand { get; }                     // NEW
+    public RelayCommand ReleaseDraftCommand { get; }                      // NEW
+
+    // NEW: which recipe is highlighted in the table
+    public Recipe? SelectedRecipe
+    {
+        get => _selectedRecipe;
+        set
+        {
+            _selectedRecipe = value;
+            OnPropertyChanged(nameof(SelectedRecipe));
+            RefreshVersions();
+        }
+    }
 
     public string NewName
     {
@@ -56,6 +74,8 @@ public class RecipesViewModel : ViewModelBase
         }
     }
 
+    // --- Add recipe (unchanged) ---
+
     private bool CanAddRecipe() =>
         !string.IsNullOrWhiteSpace(NewName) && !string.IsNullOrWhiteSpace(NewProductCode);
 
@@ -75,5 +95,71 @@ public class RecipesViewModel : ViewModelBase
         {
             ErrorMessage = ex.Message;
         }
+    }
+
+    // --- NEW: versions ---
+
+    private bool HasDraft() =>
+        SelectedRecipe != null &&
+        SelectedRecipe.Versions.Any(v => v.Status == RecipeStatus.Draft);
+
+    private bool CanCreateVersion() => SelectedRecipe != null && !HasDraft();
+
+    private bool CanReleaseDraft() => HasDraft();
+
+    private void CreateVersion()
+    {
+        if (SelectedRecipe == null)
+        {
+            return;
+        }
+
+        try
+        {
+            SelectedRecipe.CreateNewVersion();
+            ErrorMessage = "";
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        RefreshVersions();
+    }
+
+    private void ReleaseDraft()
+    {
+        if (SelectedRecipe == null)
+        {
+            return;
+        }
+
+        try
+        {
+            SelectedRecipe.ReleaseDraft();
+            ErrorMessage = "";
+        }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        RefreshVersions();
+    }
+
+    private void RefreshVersions()
+    {
+        SelectedVersions.Clear();
+
+        if (SelectedRecipe != null)
+        {
+            foreach (var version in SelectedRecipe.Versions)
+            {
+                SelectedVersions.Add(version);
+            }
+        }
+
+        CreateVersionCommand.RaiseCanExecuteChanged();
+        ReleaseDraftCommand.RaiseCanExecuteChanged();
     }
 }
