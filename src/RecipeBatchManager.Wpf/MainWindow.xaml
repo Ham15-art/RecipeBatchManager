@@ -8,17 +8,24 @@
         Title="Recipe Batch Manager" Height="450" Width="800">
     <Grid>
         <Grid Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*" />
                 <ColumnDefinition Width="16" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <!-- Left: the recipe list -->
+            <!-- Column 0: recipes -->
             <DockPanel Grid.Column="0">
                 <TextBlock DockPanel.Dock="Top" Text="Recipes"
                        FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
                 <DataGrid ItemsSource="{Binding Recipes}"
+                      SelectedItem="{Binding SelectedRecipe}"
                       AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
@@ -27,22 +34,43 @@
                 </DataGrid>
             </DockPanel>
 
-            <!-- Right: add a new recipe -->
-            <StackPanel Grid.Column="2">
-                <TextBlock Text="New recipe" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <!-- Column 2: versions of the selected recipe -->
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" Text="Versions"
+                       FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                    <Button Content="New version" Command="{Binding CreateVersionCommand}"
+                        Padding="8,4" Margin="0,0,8,0" />
+                    <Button Content="Release draft" Command="{Binding ReleaseDraftCommand}"
+                        Padding="8,4" />
+                </StackPanel>
+                <ListBox ItemsSource="{Binding SelectedVersions}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock>
+                            <Run Text="v" /><Run Text="{Binding VersionNo, Mode=OneWay}" />
+                            <Run Text=" · " /><Run Text="{Binding Status, Mode=OneWay}" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
 
+            <!-- Column 4: new recipe -->
+            <StackPanel Grid.Column="4">
+                <TextBlock Text="New recipe" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
                 <TextBlock Text="Name" />
                 <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" />
-
                 <TextBlock Text="Product code" />
                 <TextBox Text="{Binding NewProductCode, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,12" />
-
                 <Button Content="Add recipe" Command="{Binding AddRecipeCommand}"
                     Padding="8,4" HorizontalAlignment="Left" />
-
-                <TextBlock Text="{Binding ErrorMessage}" Foreground="Firebrick"
-                       TextWrapping="Wrap" Margin="0,12,0,0" />
             </StackPanel>
+
+            <!-- Row 1: errors, across all columns -->
+            <TextBlock Grid.Row="1" Grid.ColumnSpan="5"
+                   Text="{Binding ErrorMessage}" Foreground="Firebrick"
+                   TextWrapping="Wrap" Margin="0,12,0,0" />
         </Grid>
     </Grid>
 </Window>
