@@ -8,6 +8,7 @@ public class Recipe
 {
     private readonly List<RecipeVersion> _versions = new();
 
+    public int Id { get; private set; }
     public string Name { get; }
     public string ProductCode { get; }
 

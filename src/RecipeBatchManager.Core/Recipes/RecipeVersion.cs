@@ -5,6 +5,7 @@
 /// </summary>
 public class RecipeVersion
 {
+    public int Id { get; private set; }
     public int VersionNo { get; }
     public RecipeStatus Status { get; private set; }
 
