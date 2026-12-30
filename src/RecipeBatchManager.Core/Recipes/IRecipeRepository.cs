@@ -9,4 +9,9 @@ public interface IRecipeRepository
     IReadOnlyList<Recipe> GetAll();
 
     void Add(Recipe recipe);
+
+    /// <summary>
+    /// Stores changes made to a recipe from this repository, e.g. a new or released version.
+    /// </summary>
+    void Save(Recipe recipe);
 }

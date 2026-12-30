@@ -95,6 +95,10 @@ public class RecipesViewModel : ViewModelBase
         {
             ErrorMessage = ex.Message;
         }
+        catch (InvalidOperationException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
     }
 
     // --- NEW: versions ---
@@ -117,6 +121,7 @@ public class RecipesViewModel : ViewModelBase
         try
         {
             SelectedRecipe.CreateNewVersion();
+            _repository.Save(SelectedRecipe);
             ErrorMessage = "";
         }
         catch (InvalidOperationException ex)
@@ -137,6 +142,7 @@ public class RecipesViewModel : ViewModelBase
         try
         {
             SelectedRecipe.ReleaseDraft();
+            _repository.Save(SelectedRecipe);
             ErrorMessage = "";
         }
         catch (InvalidOperationException ex)

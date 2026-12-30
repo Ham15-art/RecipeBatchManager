@@ -1,5 +1,7 @@
 ﻿using System.Windows;
+using Microsoft.EntityFrameworkCore;
 using RecipeBatchManager.Core.Recipes;
+using RecipeBatchManager.Infrastructure.Persistence;
 using RecipeBatchManager.Infrastructure.Recipes;
 using RecipeBatchManager.Wpf.ViewModels;
 
@@ -12,16 +14,27 @@ public partial class App : Application
         base.OnStartup(e);
 
         // Composition root: the ONLY place that chooses concrete classes.
-        IRecipeRepository repository = new InMemoryRecipeRepository();
-        SeedDemoData(repository);
+        var options = new DbContextOptionsBuilder<RecipeDbContext>()
+            .UseSqlServer(DatabaseSettings.LocalConnectionString)
+            .Options;
+        var context = new RecipeDbContext(options);
+        context.Database.Migrate();
+
+        IRecipeRepository repository = new SqlRecipeRepository(context);
+        SeedDemoDataIfEmpty(repository);
 
         var viewModel = new RecipesViewModel(repository);
         var window = new MainWindow { DataContext = viewModel };
         window.Show();
     }
 
-    private static void SeedDemoData(IRecipeRepository repository)
+    private static void SeedDemoDataIfEmpty(IRecipeRepository repository)
     {
+        if (repository.GetAll().Count > 0)
+        {
+            return;
+        }
+
         repository.Add(new Recipe("Tomato sauce", "TS-01"));
         repository.Add(new Recipe("Apple juice", "AJ-02"));
     }

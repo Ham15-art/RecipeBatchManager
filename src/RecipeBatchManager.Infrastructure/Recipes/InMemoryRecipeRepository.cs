@@ -13,4 +13,9 @@ public class InMemoryRecipeRepository : IRecipeRepository
     public IReadOnlyList<Recipe> GetAll() => _recipes;
 
     public void Add(Recipe recipe) => _recipes.Add(recipe);
+
+    // Nothing to do: in memory, the recipe objects ARE the storage.
+    public void Save(Recipe recipe)
+    {
+    }
 }
