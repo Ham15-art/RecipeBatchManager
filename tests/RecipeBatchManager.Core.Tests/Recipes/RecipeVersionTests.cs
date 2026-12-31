@@ -88,4 +88,58 @@ public class RecipeVersionTests
         version.MakeObsolete();
         return version;
     }
+
+    [Fact]
+    public void NewVersion_HasDefaultParameters()
+    {
+        // Act
+        var version = CreateDraft();
+
+        // Assert
+        Assert.Equal(MixingStationLimits.DefaultTargetTemperature, version.TargetTemperature);
+        Assert.Equal(MixingStationLimits.DefaultMixingTimeMinutes, version.MixingTimeMinutes);
+    }
+
+    [Theory]
+    [InlineData(75, 12)]
+    [InlineData(20, 1)]
+    [InlineData(95, 60)]
+    public void SetParameters_OnDraftWithinLimits_StoresBothValues(decimal temperature, int minutes)
+    {
+        // Arrange
+        var version = CreateDraft();
+
+        // Act
+        version.SetParameters(temperature, minutes);
+
+        // Assert
+        Assert.Equal(temperature, version.TargetTemperature);
+        Assert.Equal(minutes, version.MixingTimeMinutes);
+    }
+
+    [Fact]
+    public void SetParameters_OnReleasedVersion_Throws()
+    {
+        // Arrange
+        var version = CreateReleased();
+
+        // Act + Assert
+        Assert.Throws<InvalidOperationException>(() => version.SetParameters(75m, 12));
+    }
+
+    [Theory]
+    [InlineData(19.9, 12)]
+    [InlineData(95.1, 12)]
+    [InlineData(75, 0)]
+    [InlineData(75, 61)]
+    public void SetParameters_OutsideLimits_ThrowsAndKeepsOldValues(decimal temperature, int minutes)
+    {
+        // Arrange
+        var version = CreateDraft();
+
+        // Act + Assert
+        Assert.Throws<ArgumentOutOfRangeException>(() => version.SetParameters(temperature, minutes));
+        Assert.Equal(MixingStationLimits.DefaultTargetTemperature, version.TargetTemperature);
+        Assert.Equal(MixingStationLimits.DefaultMixingTimeMinutes, version.MixingTimeMinutes);
+    }
 }

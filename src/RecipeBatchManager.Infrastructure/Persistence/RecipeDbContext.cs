@@ -42,6 +42,7 @@ public class RecipeDbContext : DbContext
 
             version.HasKey(v => v.Id);
             version.Property(v => v.Status).HasConversion<string>().HasMaxLength(20);
+            version.Property(v => v.TargetTemperature).HasPrecision(5, 2);
             version.HasIndex("RecipeId", nameof(RecipeVersion.VersionNo)).IsUnique();
         });
     }

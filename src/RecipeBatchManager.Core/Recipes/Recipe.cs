@@ -41,6 +41,12 @@ public class Recipe
         }
 
         var version = new RecipeVersion(_versions.Count + 1);
+
+        // A new draft starts from the released values, not from a blank page.
+        if (ReleasedVersion is not null)
+        {
+            version.SetParameters(ReleasedVersion.TargetTemperature, ReleasedVersion.MixingTimeMinutes);
+        }
         _versions.Add(version);
         return version;
     }
@@ -61,7 +67,17 @@ public class Recipe
 
         draft.Release();
     }
+    public void SetDraftParameters(decimal targetTemperature, int mixingTimeMinutes)
+    {
+        var draft = FindVersion(RecipeStatus.Draft);
+        if (draft is null)
+        {
+            throw new InvalidOperationException(
+                "There is no draft to change. Create a new version first.");
+        }
 
+        draft.SetParameters(targetTemperature, mixingTimeMinutes);
+    }
     private RecipeVersion? FindVersion(RecipeStatus status) =>
         _versions.SingleOrDefault(v => v.Status == status);
 }
