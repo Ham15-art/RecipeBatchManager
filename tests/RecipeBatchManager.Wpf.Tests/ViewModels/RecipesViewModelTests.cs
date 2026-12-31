@@ -188,4 +188,65 @@ public class RecipesViewModelTests
         vm.SelectedRecipe = tomato;
         Assert.Single(vm.SelectedVersions);                        // back to tomato: v1 again
     }
+
+    [Fact]
+    public void SaveParametersCommand_WithoutDraft_CannotExecute()
+    {
+        // Arrange
+        var recipe = new Recipe("Tomato sauce", "TS-01");
+        recipe.CreateNewVersion();
+        recipe.ReleaseDraft();
+        var viewModel = CreateViewModelWith(recipe);
+
+        // Act
+        viewModel.SelectedRecipe = recipe;
+
+        // Assert
+        Assert.False(viewModel.SaveParametersCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void SaveParameters_WithValidValues_StoresThemInTheDraft()
+    {
+        // Arrange
+        var recipe = new Recipe("Tomato sauce", "TS-01");
+        var draft = recipe.CreateNewVersion();
+        var viewModel = CreateViewModelWith(recipe);
+        viewModel.SelectedRecipe = recipe;
+        viewModel.DraftTargetTemperature = 75m;
+        viewModel.DraftMixingTimeMinutes = 12;
+
+        // Act
+        viewModel.SaveParametersCommand.Execute(null);
+
+        // Assert
+        Assert.Equal(75m, draft.TargetTemperature);
+        Assert.Equal(12, draft.MixingTimeMinutes);
+        Assert.Equal("", viewModel.ErrorMessage);
+    }
+
+    [Fact]
+    public void SaveParameters_OutsideLimits_ShowsErrorAndResetsTheField()
+    {
+        // Arrange
+        var recipe = new Recipe("Tomato sauce", "TS-01");
+        recipe.CreateNewVersion();
+        var viewModel = CreateViewModelWith(recipe);
+        viewModel.SelectedRecipe = recipe;
+        viewModel.DraftTargetTemperature = 150m;
+
+        // Act
+        viewModel.SaveParametersCommand.Execute(null);
+
+        // Assert
+        Assert.NotEqual("", viewModel.ErrorMessage);
+        Assert.Equal(MixingStationLimits.DefaultTargetTemperature, viewModel.DraftTargetTemperature);
+    }
+
+    private static RecipesViewModel CreateViewModelWith(Recipe recipe)
+    {
+        var repository = new InMemoryRecipeRepository();
+        repository.Add(recipe);
+        return new RecipesViewModel(repository);
+    }
 }
