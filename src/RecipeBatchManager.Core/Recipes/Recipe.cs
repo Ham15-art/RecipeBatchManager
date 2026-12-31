@@ -15,6 +15,7 @@ public class Recipe
     public IReadOnlyList<RecipeVersion> Versions => _versions;
 
     public RecipeVersion? ReleasedVersion => FindVersion(RecipeStatus.Released);
+    public RecipeVersion? DraftVersion => FindVersion(RecipeStatus.Draft);
 
     public Recipe(string name, string productCode)
     {

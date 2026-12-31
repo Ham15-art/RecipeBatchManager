@@ -88,6 +88,8 @@ public class RecipeTests
         Assert.Throws<InvalidOperationException>(() => recipe.ReleaseDraft());
     }
 
+    // testing after adding two new parameters into RecipeVersion
+
     [Fact]
     public void SetDraftParameters_WithDraft_ChangesTheDraft()
     {
