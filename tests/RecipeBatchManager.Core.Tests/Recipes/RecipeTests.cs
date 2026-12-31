@@ -88,6 +88,68 @@ public class RecipeTests
         Assert.Throws<InvalidOperationException>(() => recipe.ReleaseDraft());
     }
 
+    [Fact]
+    public void SetDraftParameters_WithDraft_ChangesTheDraft()
+    {
+        // Arrange
+        var recipe = new Recipe("Tomato sauce", "TS-01");
+        var draft = recipe.CreateNewVersion();
+
+        // Act
+        recipe.SetDraftParameters(75m, 12);
+
+        // Assert
+        Assert.Equal(75m, draft.TargetTemperature);
+        Assert.Equal(12, draft.MixingTimeMinutes);
+    }
+
+    [Fact]
+    public void SetDraftParameters_WithOnlyReleasedVersion_Throws()
+    {
+        // Arrange
+        var recipe = new Recipe("Tomato sauce", "TS-01");
+        recipe.CreateNewVersion();
+        recipe.ReleaseDraft();
+
+        // Act + Assert
+        Assert.Throws<InvalidOperationException>(() => recipe.SetDraftParameters(75m, 12));
+    }
+
+    [Fact]
+    public void CreateNewVersion_AfterRelease_CopiesReleasedParameters()
+    {
+        // Arrange
+        var recipe = new Recipe("Tomato sauce", "TS-01");
+        recipe.CreateNewVersion();
+        recipe.SetDraftParameters(75m, 12);
+        recipe.ReleaseDraft();
+
+        // Act
+        var newDraft = recipe.CreateNewVersion();
+
+        // Assert
+        Assert.Equal(75m, newDraft.TargetTemperature);
+        Assert.Equal(12, newDraft.MixingTimeMinutes);
+    }
+
+    [Fact]
+    public void SetDraftParameters_AfterRelease_LeavesReleasedVersionUnchanged()
+    {
+        // Arrange
+        var recipe = new Recipe("Tomato sauce", "TS-01");
+        recipe.CreateNewVersion();
+        recipe.SetDraftParameters(75m, 12);
+        recipe.ReleaseDraft();
+        recipe.CreateNewVersion();
+
+        // Act
+        recipe.SetDraftParameters(80m, 15);
+
+        // Assert
+        Assert.Equal(75m, recipe.ReleasedVersion!.TargetTemperature);
+        Assert.Equal(12, recipe.ReleasedVersion.MixingTimeMinutes);
+    }
+
     // --- Helper ---
 
     private static Recipe CreateRecipe() => new Recipe("Tomato sauce", "TS-01");
