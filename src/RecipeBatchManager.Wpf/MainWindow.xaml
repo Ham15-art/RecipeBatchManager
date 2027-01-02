@@ -6,94 +6,153 @@
         xmlns:local="clr-namespace:RecipeBatchManager.Wpf"
         mc:Ignorable="d"
         Title="Recipe Batch Manager" Height="450" Width="950">
-    <Grid>
-        <Grid Margin="16">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+    <TabControl SelectedIndex="{Binding SelectedTabIndex}" Margin="8">
 
-            <!-- Column 0: recipes -->
-            <DockPanel Grid.Column="0">
-                <TextBlock DockPanel.Dock="Top" Text="Recipes"
+        <TabItem Header="Recipes" DataContext="{Binding RecipeScreen}">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Column 0: recipes -->
+                    <DockPanel Grid.Column="0">
+                        <TextBlock DockPanel.Dock="Top" Text="Recipes"
                        FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-                <DataGrid ItemsSource="{Binding Recipes}"
+                        <DataGrid ItemsSource="{Binding Recipes}"
                       SelectedItem="{Binding SelectedRecipe}"
                       AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
-                        <DataGridTextColumn Header="Product code" Binding="{Binding ProductCode}" Width="120" />
-                    </DataGrid.Columns>
-                </DataGrid>
-            </DockPanel>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+                                <DataGridTextColumn Header="Product code" Binding="{Binding ProductCode}" Width="120" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
 
-            <!-- Column 2: versions of the selected recipe -->
-            <DockPanel Grid.Column="2">
-                <TextBlock DockPanel.Dock="Top" Text="Versions"
+                    <!-- Column 2: versions of the selected recipe -->
+                    <DockPanel Grid.Column="2">
+                        <TextBlock DockPanel.Dock="Top" Text="Versions"
                        FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Content="New version" Command="{Binding CreateVersionCommand}"
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="New version" Command="{Binding CreateVersionCommand}"
                         Padding="8,4" Margin="0,0,8,0" />
-                    <Button Content="Release draft" Command="{Binding ReleaseDraftCommand}"
+                            <Button Content="Release draft" Command="{Binding ReleaseDraftCommand}"
                         Padding="8,4" />
-                </StackPanel>
-                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,8">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="70" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition />
-                            <RowDefinition />
-                        </Grid.RowDefinitions>
+                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="70" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition />
+                                    <RowDefinition />
+                                </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Target temperature" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding DraftTargetTemperature}" Margin="0,2" />
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="°C" VerticalAlignment="Center" Margin="6,0,0,0" />
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="Target temperature" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding DraftTargetTemperature}" Margin="0,2" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="°C" VerticalAlignment="Center" Margin="6,0,0,0" />
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Mixing time" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding DraftMixingTimeMinutes}" Margin="0,2" />
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="min" VerticalAlignment="Center" Margin="6,0,0,0" />
-                    </Grid>
+                                <TextBlock Grid.Row="1" Grid.Column="0" Text="Mixing time" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding DraftMixingTimeMinutes}" Margin="0,2" />
+                                <TextBlock Grid.Row="1" Grid.Column="2" Text="min" VerticalAlignment="Center" Margin="6,0,0,0" />
+                            </Grid>
 
-                    <Button Content="Save parameters" Command="{Binding SaveParametersCommand}" Padding="8,4" Margin="0,6,0,0" HorizontalAlignment="Left" />
-                </StackPanel>
-                <ListBox ItemsSource="{Binding SelectedVersions}">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock>
+                            <Button Content="Save parameters" Command="{Binding SaveParametersCommand}" Padding="8,4" Margin="0,6,0,0" HorizontalAlignment="Left" />
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding SelectedVersions}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock>
                             <Run Text="v" /><Run Text="{Binding VersionNo, Mode=OneWay}" />
                             <Run Text=" · " /><Run Text="{Binding Status, Mode=OneWay}" />
-                            </TextBlock>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
 
-            <!-- Column 4: new recipe -->
-            <StackPanel Grid.Column="4">
-                <TextBlock Text="New recipe" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
-                <TextBlock Text="Name" />
-                <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" />
-                <TextBlock Text="Product code" />
-                <TextBox Text="{Binding NewProductCode, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,12" />
-                <Button Content="Add recipe" Command="{Binding AddRecipeCommand}"
+                    <!-- Column 4: new recipe -->
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="New recipe" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                        <TextBlock Text="Name" />
+                        <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" />
+                        <TextBlock Text="Product code" />
+                        <TextBox Text="{Binding NewProductCode, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,12" />
+                        <Button Content="Add recipe" Command="{Binding AddRecipeCommand}"
                     Padding="8,4" HorizontalAlignment="Left" />
-            </StackPanel>
+                    </StackPanel>
 
-            <!-- Row 1: errors, across all columns -->
-            <TextBlock Grid.Row="1" Grid.ColumnSpan="5"
+                    <!-- Row 1: errors, across all columns -->
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="5"
                    Text="{Binding ErrorMessage}" Foreground="Firebrick"
                    TextWrapping="Wrap" Margin="0,12,0,0" />
-        </Grid>
-    </Grid>
+                </Grid>
+
+        </TabItem>
+
+        <TabItem Header="Batches" DataContext="{Binding BatchScreen}">
+            <Grid Margin="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Column 0: choose a recipe and create a batch -->
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="New batch" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock Text="Recipe (released only)" />
+                    <ComboBox ItemsSource="{Binding RunnableRecipes}"
+                              SelectedItem="{Binding SelectedRecipe}"
+                              DisplayMemberPath="Name" Margin="0,2,0,12" />
+                    <Button Content="Create batch" Command="{Binding CreateBatchCommand}"
+                            Padding="8,4" HorizontalAlignment="Left" />
+                </StackPanel>
+
+                <!-- Column 2: the current batch -->
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Current batch" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock>
+                        <Run Text="Number: " /><Run Text="{Binding CurrentBatchNumber, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock Margin="0,2,0,12">
+                        <Run Text="Status: " /><Run Text="{Binding CurrentBatchStatus, Mode=OneWay}" />
+                    </TextBlock>
+                    <Button Content="Start" Command="{Binding StartBatchCommand}"
+                            Padding="8,4" HorizontalAlignment="Left" Margin="0,0,0,16" />
+                    <TextBlock Text="Abort reason" />
+                    <TextBox Text="{Binding AbortReason, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8" />
+                    <Button Content="Abort" Command="{Binding AbortBatchCommand}"
+                            Padding="8,4" HorizontalAlignment="Left" />
+                </StackPanel>
+
+                <!-- Column 4: live values from the mixing station -->
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="Mixing station" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock FontSize="16">
+                        <Run Text="Phase: " /><Run Text="{Binding Phase, Mode=OneWay}" />
+                    </TextBlock>
+                    <TextBlock FontSize="16" Margin="0,4,0,0">
+                        <Run Text="Temperature: " /><Run Text="{Binding CurrentTemperature, Mode=OneWay, StringFormat=F1}" /><Run Text=" °C" />
+                    </TextBlock>
+                    <TextBlock FontSize="16" Margin="0,4,0,0">
+                        <Run Text="Mixing left: " /><Run Text="{Binding RemainingMixingMinutes, Mode=OneWay}" /><Run Text=" min" />
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </TabItem>
+
+    </TabControl>
 </Window>
